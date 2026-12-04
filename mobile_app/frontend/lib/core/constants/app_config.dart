@@ -1,0 +1,14 @@
+class AppConfig {
+  // Supabase Table Names
+  static const String tableUserDetails = 'user_details';
+  static const String tableVehicleDetails = 'vehicle_details';
+  static const String tableSessions = 'sessions';
+  static const String tableDrivingEvents = 'driving_events';
+  static const String tableImuData = 'imu_data';
+  static const String tableGpsData = 'gps_data';
+  static const String tableFrames = 'frames';
+
+  // Supabase Storage Buckets
+  static const String bucketUserAvatars = 'user_avatars';
+  static const String bucketVehicleImages = 'vehicle_ride_img';
+}

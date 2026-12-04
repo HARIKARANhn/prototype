@@ -1,0 +1,114 @@
+import 'package:vehnway/models/event_model.dart';
+import 'package:vehnway/utils/ist_date_time.dart';
+
+// Drive Model matching Supabase 'trips' table
+class Drive {
+  final String tripId;
+  final int vehicleId;
+  final DateTime startTime;
+  final DateTime endTime;
+  final double distance;
+  // Score is not in the trips table, but kept optional if needed later or calculated
+  final double? score;
+  final int liquidEllar;
+  final int frozenEllar;
+  final int roadDefects;
+
+  // Data points fetched separately from 'datatransmission'
+  final List<SensorDataPoint>? sensorData;
+  final List<DriveEvent>? events;
+
+  const Drive({
+    required this.tripId,
+    required this.vehicleId,
+    required this.startTime,
+    required this.endTime,
+    required this.distance,
+    this.score,
+    this.sensorData,
+    this.events,
+    this.liquidEllar = 0,
+    this.frozenEllar = 0,
+    this.roadDefects = 0,
+  });
+
+  factory Drive.fromJson(Map<String, dynamic> json) {
+    return Drive(
+      tripId: json['session_id'] as String,
+      vehicleId: json['vehicle_id'] as int,
+      startTime: parseUtc(json['start_time']),
+      endTime: parseUtc(json['end_time']),
+      // Handle double or int for distance
+      distance: (json['distance'] as num?)?.toDouble() ?? 0.0,
+      liquidEllar: (json['liquid_ellar'] as num?)?.toInt() ?? 0,
+      frozenEllar: (json['frozen_ellar'] as num?)?.toInt() ?? 0,
+      roadDefects: (json['road_defects'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Duration get duration => endTime.difference(startTime);
+
+  Drive copyWith({
+    List<SensorDataPoint>? sensorData,
+    List<DriveEvent>? events,
+  }) {
+    return Drive(
+      tripId: tripId,
+      vehicleId: vehicleId,
+      startTime: startTime,
+      endTime: endTime,
+      distance: distance,
+      score: score,
+      liquidEllar: liquidEllar,
+      frozenEllar: frozenEllar,
+      roadDefects: roadDefects,
+      sensorData: sensorData ?? this.sensorData,
+      events: events ?? this.events,
+    );
+  }
+}
+
+// Sensor Data Point matching 'datatransmission' table
+class SensorDataPoint {
+  final DateTime timeSent;
+  final double accelX;
+  final double accelY;
+  final double accelZ;
+  final double gyroX;
+  final double gyroY;
+  final double gyroZ;
+  final double latitude;
+  final double longitude;
+  final double speed;
+  final double bearing;
+
+  const SensorDataPoint({
+    required this.timeSent,
+    required this.accelX,
+    required this.accelY,
+    required this.accelZ,
+    required this.gyroX,
+    required this.gyroY,
+    required this.gyroZ,
+    required this.latitude,
+    required this.longitude,
+    required this.speed,
+    required this.bearing,
+  });
+
+  factory SensorDataPoint.fromJson(Map<String, dynamic> json) {
+    return SensorDataPoint(
+      timeSent: parseUtc(json['timesent']),
+      accelX: (json['accelx'] as num?)?.toDouble() ?? 0.0,
+      accelY: (json['accely'] as num?)?.toDouble() ?? 0.0,
+      accelZ: (json['accelz'] as num?)?.toDouble() ?? 0.0,
+      gyroX: (json['gyrox'] as num?)?.toDouble() ?? 0.0,
+      gyroY: (json['gyroy'] as num?)?.toDouble() ?? 0.0,
+      gyroZ: (json['gyroz'] as num?)?.toDouble() ?? 0.0,
+      latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
+      longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
+      speed: (json['speed'] as num?)?.toDouble() ?? 0.0,
+      bearing: (json['bearing'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
